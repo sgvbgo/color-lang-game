@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+  <meta charset="UTF-8">
+  <title>משחק צבעים באנגלית</title>
+</head>
+<body dir="rtl" style="font-family:Arial; text-align:center; margin-top:50px;">
+  <h2>משחק צבעים באנגלית</h2>
+  <button onclick="startGame()">התחל משחק</button>
+  <p id="status"></p>
+
+<script>
+const colors = [
+  { en: "red", he: "אדום" },
+  { en: "blue", he: "כחול" },
+  { en: "green", he: "ירוק" },
+  { en: "yellow", he: "צהוב" },
+  { en: "black", he: "שחור" },
+  { en: "white", he: "לבן" },
+  { en: "brown", he: "חום" },
+  { en: "orange", he: "כתום" },
+  { en: "purple", he: "סגול" },
+  { en: "pink", he: "ורוד" }
+];
+
+let recognition;
+let currentColor;
+
+function speak(text, lang="he") {
+  return new Promise((resolve) => {
+    const url = "https://translate.google.com/translate_tts?ie=UTF-8&tl=" + lang + "&client=tw-ob&q=" + encodeURIComponent(text);
+    const audio = new Audio(url);
+    audio.onended = resolve;
+    audio.play();
+  });
+}
+
+async function startGame() {
+  document.getElementById("status").innerText = "המשחק התחיל...";
+  await nextRound();
+}
+
+async function nextRound() {
+  currentColor = colors[Math.floor(Math.random() * colors.length)];
+  await speak("איך אומרים בעברית", "he");
+  await speak(currentColor.en, "en");
+  listen();
+}
+
+function listen() {
+  if (!('webkitSpeechRecognition' in window)) {
+    alert("הדפדפן לא תומך בזיהוי דיבור");
+    return;
+  }
+  recognition = new webkitSpeechRecognition();
+  recognition.lang = "he-IL";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = async (event) => {
+    let result = event.results[0][0].transcript.trim();
+    document.getElementById("status").innerText = "שמעת: " + result;
+
+    if (result.includes(currentColor.he)) {
+      await speak("כל הכבוד", "he");
+    }
+    await speak("הצבע " + currentColor.en + " הוא בעברית " + currentColor.he, "he");
+
+    setTimeout(nextRound, 1500);
+  };
+
+  recognition.onerror = (event) => {
+    document.getElementById("status").innerText = "שגיאה: " + event.error;
+    setTimeout(nextRound, 2000);
+  };
+
+  recognition.start();
+}
+</script>
+</body>
+</html>
