@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>זמני היום ותאריך עברי — פתח תקווה</title>
+  <style>
+    body { font-family: system-ui, "Segoe UI", Arial, sans-serif; margin: 2rem; background:#f8f9fb; color:#0f172a; }
+    h1 { margin-top: 0; font-size: 1.7rem; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .card { background:#fff; border-radius: 14px; padding: 1rem 1.2rem; box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+    .muted { color:#475569; font-size:.95rem; }
+    dl { margin: .2rem 0 0; }
+    dt { font-weight: 600; margin-top: .4rem; }
+    dd { margin: .1rem 0 .2rem 0; }
+    .error { color:#b91c1c; }
+    footer { margin-top: 1.25rem; font-size: .9rem; color:#475569; }
+    code.small { background:#eef2ff; padding:.1rem .3rem; border-radius:6px; }
+  </style>
+</head>
+<body>
+  <h1>זמני היום ותאריך — פתח תקווה, ישראל</h1>
+
+  <div class="grid">
+    <section class="card">
+      <h2>תאריכים של היום</h2>
+      <p class="muted" id="weekday"></p>
+      <dl>
+        <dt>תאריך עברי</dt>
+        <dd id="hebrewDate">—</dd>
+        <dt>תאריך לועזי</dt>
+        <dd id="gregDate">—</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>זמני היום (הלכה)</h2>
+      <dl id="zmanim">
+        <dt>עלות השחר</dt><dd id="alot">—</dd>
+        <dt>זמן טלית/תפילין (משיכיר)</dt><dd id="misheyakir">—</dd>
+        <dt>נץ החמה (זריחה)</dt><dd id="sunrise">—</dd>
+        <dt>חצות היום</dt><dd id="chatzot">—</dd>
+        <dt>שקיעה</dt><dd id="sunset">—</dd>
+      </dl>
+      <p class="muted" id="locLine"></p>
+      <p class="error" id="err"></p>
+    </section>
+  </div>
+
+  <footer>
+    <span>החישוב נעשה מקומית בדפדפן בעזרת ‎@hebcal/core‎. אזור הזמן <code class="small">Asia/Jerusalem</code>.</span>
+  </footer>
+
+  <!-- חישוב מקומי של זמני היום ותאריך עברי -->
+  <script type="module">
+    import { GeoLocation, Zmanim, HDate } from "https://cdn.jsdelivr.net/npm/@hebcal/core@5/dist/esm/index.js";
+
+    const PT_LAT = 32.0871;
+    const PT_LON = 34.8875;
+    const TZID   = 'Asia/Jerusalem';
+
+    const pad2 = n => String(n).padStart(2, '0');
+    const fmtTime = (d) => d instanceof Date && !isNaN(+d)
+      ? new Intl.DateTimeFormat('he-IL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZID }).format(d)
+      : '—';
+
+    function renderCalendars(now) {
+      const weekdayHe = new Intl.DateTimeFormat('he-IL', { weekday: 'long' }).format(now);
+      const gregFmt = new Intl.DateTimeFormat('he-IL', { dateStyle: 'full' }).format(now);
+      document.getElementById('weekday').textContent = `היום: ${weekdayHe}`;
+      document.getElementById('gregDate').textContent = gregFmt.replace(/^יום [א-ת]+,\s*/,'');
+    }
+
+    function renderHebrewDate(now, gloc) {
+      // תאריך עברי לפי אם עברנו שקיעה (לפי המקום)
+      const hdate = Zmanim.makeSunsetAwareHDate(gloc, now, false);
+      document.getElementById('hebrewDate').textContent = hdate.renderGematriya(); // תצוגה עברית יפה
+    }
+
+    function renderZmanim(now, gloc) {
+      // useElevation=false כדי להתאים למנהג נפוץ; אפשר לשנות ל־true עם גובה פני הים אם תרצה
+      const z = new Zmanim(gloc, now, false);
+      document.getElementById('alot').textContent       = fmtTime(z.alotHaShachar());
+      document.getElementById('misheyakir').textContent = fmtTime(z.misheyakir());
+      document.getElementById('sunrise').textContent    = fmtTime(z.sunrise());
+      document.getElementById('chatzot').textContent    = fmtTime(z.chatzot());
+      document.getElementById('sunset').textContent     = fmtTime(z.sunset());
+    }
+
+    function init() {
+      try {
+        const gloc = new GeoLocation('Petah Tikva', PT_LAT, PT_LON, 0, TZID);
+        const now = new Date();
+        renderCalendars(now);
+        renderHebrewDate(now, gloc);
+        renderZmanim(now, gloc);
+        document.getElementById('locLine').textContent =
+          `מיקום: פתח תקווה • קו־רוחב ${PT_LAT.toFixed(4)}, קו־אורך ${PT_LON.toFixed(4)} • אזור זמן ${TZID}`;
+      } catch (e) {
+        document.getElementById('err').textContent = 'שגיאה בחישוב מקומי של הזמנים.';
+        console.error(e);
+      }
+    }
+    init();
+
+    // רענון אחרי חצות או שינוי יום
+    let lastDay = new Date().getDate();
+    setInterval(() => {
+      const now = new Date();
+      if (now.getDate() !== lastDay) {
+        lastDay = now.getDate();
+        init();
+      }
+    }, 60000);
+  </script>
+</body>
+</html>
