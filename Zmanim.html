@@ -1,129 +1,148 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>זמני היום ותאריך עברי — פתח־תקווה</title>
-  <style>
-    body { font-family: system-ui, "Segoe UI", Arial, sans-serif; margin: 2rem; background:#f8f9fb; color:#0f172a; }
-    h1 { margin-top: 0; font-size: 1.7rem; }
-    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    .card { background:#fff; border-radius: 14px; padding: 1rem 1.2rem; box-shadow: 0 6px 18px rgba(0,0,0,.06); }
-    .muted { color:#475569; font-size:.95rem; }
-    dl { margin: .2rem 0 0; }
-    dt { font-weight: 600; margin-top: .4rem; }
-    dd { margin: .1rem 0 .2rem 0; }
-    .error { color:#b91c1c; }
-    footer { margin-top: 1.25rem; font-size: .9rem; color:#475569; }
-    code.small { background:#eef2ff; padding:.1rem .3rem; border-radius:6px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>זמני היום — פתח־תקווה</title>
+<style>
+  body{font-family:Arial,Helvetica,sans-serif;margin:6px;background:#fff;color:#000;direction:rtl}
+  h1{margin:0 0 6px 0;font-size:16px}
+  small{color:#333}
+  table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.2}
+  th,td{border:1px solid #000;padding:3px 4px}
+  th{background:#eee}
+  .muted{font-size:12px}
+  .err{color:#a00;font-size:12px}
+</style>
 </head>
 <body>
-  <h1>זמני היום ותאריך — פתח־תקווה, ישראל</h1>
-
-  <div class="grid">
-    <section class="card">
-      <h2>תאריכים של היום</h2>
-      <p class="muted" id="weekday"></p>
-      <dl>
-        <dt>תאריך עברי</dt>
-        <dd id="hebrewDate"></dd>
-        <dt>תאריך לועזי</dt>
-        <dd id="gregDate"></dd>
-      </dl>
-    </section>
-
-    <section class="card">
-      <h2>זמני היום (הלכה)</h2>
-      <dl id="zmanim">
-        <dt>עלות השחר</dt><dd id="alot">—</dd>
-        <dt>זמן טלית/תפילין (משיכיר)</dt><dd id="misheyakir">—</dd>
-        <dt>נץ החמה (זריחה)</dt><dd id="sunrise">—</dd>
-        <dt>חצות היום</dt><dd id="chatzot">—</dd>
-        <dt>שקיעה</dt><dd id="sunset">—</dd>
-      </dl>
-      <p class="muted" id="locLine"></p>
-      <p class="error" id="err"></p>
-    </section>
+  <h1>זמני היום — פתח־תקווה <small>(ישראל)</small></h1>
+  <div class="muted" id="dates">
+    <div id="weekday">—</div>
+    <div>תאריך עברי: <span id="he-date">—</span></div>
+    <div>תאריך לועזי: <span id="gr-date">—</span></div>
   </div>
 
-  <footer>
-    <span>הזמנים נשלפים מ־Hebcal Zmanim לפי קואורדינטות של פתח־תקווה.
-      אזור הזמן <code class="small">Asia/Jerusalem</code>.</span>
-  </footer>
+  <table>
+    <thead><tr><th>זמן</th><th>שעה</th></tr></thead>
+    <tbody>
+      <tr><td>עלות השחר</td><td id="alot">—</td></tr>
+      <tr><td>משיכיר (טלית/תפילין)</td><td id="misheyakir">—</td></tr>
+      <tr><td>נץ החמה (זריחה)</td><td id="sunrise">—</td></tr>
+      <tr><td>חצות היום</td><td id="chatzot">—</td></tr>
+      <tr><td>שקיעה</td><td id="sunset">—</td></tr>
+    </tbody>
+  </table>
 
-  <script>
-    // ---------- הגדרות מיקום לפתח־תקווה ----------
-    const PT_LAT = 32.0871;
-    const PT_LON = 34.8875;
-    const TZID   = 'Asia/Jerusalem';
+  <div class="muted" id="loc">מיקום: 32.0871°N, 34.8875°E • Asia/Jerusalem</div>
+  <div class="err" id="err"></div>
 
-    // ---------- עזרי תצוגה ----------
-    const pad2 = n => String(n).padStart(2, '0');
-    function fmtClock(isoStr) {
-      if (!isoStr) return '—';
-      const d = new Date(isoStr);
-      return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-    }
+<script>
+  // ---- Config: Petah Tikva ----
+  var PT_LAT = 32.0871, PT_LON = 34.8875, TZID = 'Asia/Jerusalem';
 
-    // ---------- יום שבוע, תאריך עברי ולועזי ----------
-    function renderDates() {
-      const now = new Date();
-      const weekdayHe = new Intl.DateTimeFormat('he-IL', { weekday: 'long' }).format(now);
-      const hebrewFmt = new Intl.DateTimeFormat('he-u-ca-hebrew', { dateStyle: 'full' }).format(now);
-      const gregFmt   = new Intl.DateTimeFormat('he-IL', { dateStyle: 'full' }).format(now);
-      document.getElementById('weekday').textContent = `היום: ${weekdayHe}`;
-      document.getElementById('hebrewDate').textContent = hebrewFmt.replace(/^יום [א-ת]+,\s*/,'');
-      document.getElementById('gregDate').textContent   = gregFmt.replace(/^יום [א-ת]+,\s*/,'');
-    }
+  // ---- Helpers ----
+  function yyyymmdd(d){
+    var y=d.getFullYear(), m=('0'+(d.getMonth()+1)).slice(-2), da=('0'+d.getDate()).slice(-2);
+    return y+'-'+m+'-'+da;
+  }
+  function isoToHM(s){ return (s && s.length>=16) ? s.substr(11,5) : '—'; }
 
-    // ---------- שליפת זמני היום מ־Hebcal Zmanim ----------
-    async function loadZmanim() {
-      const errEl = document.getElementById('err');
-      errEl.textContent = '';
-      const todayISO = new Date().toISOString().slice(0,10);
-      const url = new URL('https://www.hebcal.com/zmanim');
-      url.searchParams.set('cfg', 'json');
-      url.searchParams.set('latitude', PT_LAT);    // ← חובה
-      url.searchParams.set('longitude', PT_LON);   // ← חובה
-      url.searchParams.set('tzid', TZID);
-      url.searchParams.set('date', todayISO);
-      url.searchParams.set('sec', '0');
+  function setText(id, txt){ var el=document.getElementById(id); if(el) el.textContent=txt; }
 
-      try {
-        const res = await fetch(url.toString());
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const t = data.times || {};
-        document.getElementById('alot').textContent       = fmtClock(t.alotHaShachar);
-        document.getElementById('misheyakir').textContent = fmtClock(t.misheyakir);
-        document.getElementById('sunrise').textContent    = fmtClock(t.sunrise);
-        document.getElementById('chatzot').textContent    = fmtClock(t.chatzot);
-        document.getElementById('sunset').textContent     = fmtClock(t.sunset);
-        const loc = data.location || {};
-        const name = loc.name ? `(${loc.name})` : '';
-        document.getElementById('locLine').textContent =
-          `מקור הזמנים: Hebcal Zmanim ${name} • קו־רוחב ${PT_LAT.toFixed(4)}, קו־אורך ${PT_LON.toFixed(4)}`;
-      } catch (e) {
-        console.error(e);
-        errEl.textContent = 'אירעה שגיאה בשליפת זמני היום. נסה/י לרענן את העמוד או לבדוק חיבור לאינטרנט.';
+  // Gregorian + weekday (Hebrew locale if available)
+  function renderBasicDates(){
+    var now=new Date();
+    var greg = now.toLocaleDateString ? now.toLocaleDateString('he-IL',{weekday:'long',year:'numeric',month:'long',day:'numeric'}) : now.toDateString();
+    // Split weekday from greg for compact display
+    var weekday = greg.split(',')[0] || '';
+    var gregShort = greg.replace(/^יום\s+[א-ת]+,\s*/,'');
+    setText('weekday','היום: '+weekday);
+    setText('gr-date', gregShort);
+  }
+
+  // Hebrew date: try Intl hebrew calendar; fallback to Hebcal converter
+  function renderHebrewDateFallback(){
+    var now=new Date();
+    try{
+      // Some very old Kindles may lack this — wrapped in try
+      var he = now.toLocaleDateString('he-u-ca-hebrew',{dateStyle:'full'});
+      he = he.replace(/^יום\s+[א-ת]+,\s*/,'');
+      if (he && he !== 'Invalid Date'){
+        setText('he-date', he);
+        return;
       }
-    }
-
-    // ---------- הפעלה ----------
-    renderDates();
-    loadZmanim();
-
-    // ---------- רענון יומי ----------
-    let lastDay = new Date().getDate();
-    setInterval(() => {
-      const d = new Date();
-      if (d.getDate() !== lastDay) {
-        lastDay = d.getDate();
-        renderDates();
-        loadZmanim();
+    }catch(e){}
+    // Fallback: Hebcal converter
+    var d = yyyymmdd(new Date());
+    var gy = d.substr(0,4), gm = d.substr(5,2), gd = d.substr(8,2);
+    var url = 'https://www.hebcal.com/converter?cfg=json&gy='+gy+'&gm='+gm+'&gd='+gd+'&g2h=1&strict=1&lang=he';
+    xhr(url, function(ok, data){
+      if(ok){
+        var obj = {};
+        try{ obj = JSON.parse(data); }catch(e){}
+        if(obj && obj.hebrew){ setText('he-date', obj.hebrew); }
+        else { setText('he-date','—'); }
+      }else{
+        setText('he-date','—');
       }
-    }, 60000);
-  </script>
+    });
+  }
+
+  // Minimal XHR helper (old-browser-safe)
+  function xhr(url, cb){
+    try{
+      var x=new XMLHttpRequest();
+      x.open('GET', url, true);
+      x.onreadystatechange=function(){
+        if(x.readyState===4){
+          if(x.status>=200 && x.status<300){ cb(true, x.responseText); }
+          else { cb(false, null); }
+        }
+      };
+      x.send();
+    }catch(e){ cb(false,null); }
+  }
+
+  // Zmanim from Hebcal (using latitude/longitude)
+  function loadZmanim(){
+    var dateStr = yyyymmdd(new Date());
+    var url = 'https://www.hebcal.com/zmanim?cfg=json'
+            + '&latitude=' + encodeURIComponent(PT_LAT)
+            + '&longitude=' + encodeURIComponent(PT_LON)
+            + '&tzid=' + encodeURIComponent(TZID)
+            + '&date=' + encodeURIComponent(dateStr)
+            + '&sec=0';
+    xhr(url, function(ok, data){
+      if(!ok){ setText('err','שגיאה בשליפת זמני היום (רשת/חסימה).'); return; }
+      var obj={};
+      try{ obj=JSON.parse(data); }catch(e){ setText('err','שגיאה בעיבוד תגובה.'); return; }
+      var t=obj.times||{};
+      setText('alot',       isoToHM(t.alotHaShachar));
+      setText('misheyakir', isoToHM(t.misheyakir));
+      setText('sunrise',    isoToHM(t.sunrise));
+      setText('chatzot',    isoToHM(t.chatzot));
+      setText('sunset',     isoToHM(t.sunset));
+      setText('err','');
+    });
+  }
+
+  // Init (keep everything tiny & synchronous-looking)
+  renderBasicDates();
+  renderHebrewDateFallback();
+  loadZmanim();
+
+  // Refresh after midnight (checks every 2 min, very light)
+  var lastDay = yyyymmdd(new Date());
+  setInterval(function(){
+    var d = yyyymmdd(new Date());
+    if(d !== lastDay){
+      lastDay = d;
+      renderBasicDates();
+      renderHebrewDateFallback();
+      loadZmanim();
+    }
+  }, 120000);
+</script>
 </body>
 </html>
