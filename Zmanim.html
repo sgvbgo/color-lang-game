@@ -5,55 +5,100 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>זמנים</title>
 <style>
-  /* עיצוב ידידותי לקינדל: פשוט, שחור/לבן, צפוף */
+  /* ידידותי לקינדל: שחור/לבן, צפוף, שתי עמודות */
   body{font-family:Arial,Helvetica,sans-serif;margin:6px;background:#fff;color:#000;direction:rtl}
-  .topline{font-size:14px;margin:0 0 4px 0}
-  .date-he{font-size:14px;margin:0 0 2px 0}
-  .date-gr{font-size:12px;color:#333;margin:0 0 6px 0}
+  .hdr{margin:0 0 6px 0;text-align:center}
+  .hdr .weekday{font-size:22px;font-weight:bold;line-height:1;margin:0}
+  .hdr .dates{font-size:13px;color:#000;line-height:1.3;margin:2px 0 6px 0}
+  .dot{padding:0 6px}
 
-  .wrap{font-size:0} /* טריק לביטול רווחי inline-block */
+  .wrap{font-size:0} /* לבטל רווחי inline-block */
   .card{
-    display:inline-block; vertical-align:top;
-    width:48%; margin:1%; padding:6px;
-    border:1px solid #000; border-radius:6px;
+    display:inline-block;vertical-align:top;
+    width:49%;margin:0.5%;padding:6px;
+    border:1px solid #000;border-radius:6px;
   }
-  .time{font-size:26px; font-weight:bold; line-height:1; margin:0 0 2px 0}
-  .label{font-size:11px; color:#333; line-height:1.2}
+  .time{font-size:26px;font-weight:bold;line-height:1;margin:0 0 2px 0}
+  .label{font-size:11px;color:#333;line-height:1.2}
 
-  .section-title{font-size:13px; font-weight:bold; margin:8px 2px 4px; border-bottom:1px solid #000; padding-bottom:2px}
+  .section-title{font-size:13px;font-weight:bold;margin:8px 2px 4px;text-align:center;border-bottom:1px solid #000;padding-bottom:2px}
 
-  .err{color:#a00; font-size:12px; margin-top:6px}
-  .muted{font-size:11px; color:#333}
+  .err{color:#a00;font-size:12px;margin-top:6px}
+  .muted{font-size:11px;color:#333;text-align:center}
 </style>
 </head>
 <body>
 
-  <!-- שורה עליונה: יום בשבוע + תאריכים -->
-  <p class="topline" id="weekday">—</p>
-  <p class="date-he" id="he-date">—</p>
-  <p class="date-gr" id="gr-date">—</p>
-
-  <!-- זמני היום -->
-  <div class="wrap" aria-label="zmanim">
-    <div class="card"><div class="time" id="alot">—</div><div class="label">עלות השחר</div></div>
-    <div class="card"><div class="time" id="misheyakir">—</div><div class="label">משיכיר (טלית/תפילין)</div></div>
-    <div class="card"><div class="time" id="sunrise">—</div><div class="label">נץ החמה (זריחה)</div></div>
-    <div class="card"><div class="time" id="chatzot">—</div><div class="label">חצות היום</div></div>
-    <div class="card"><div class="time" id="sunset">—</div><div class="label">שקיעה</div></div>
-    <div class="card"><div class="time" id="tzeit85">—</div><div class="label">צאת הכוכבים (8.5°)</div></div>
+  <!-- כותרת ממורכזת -->
+  <div class="hdr">
+    <div class="weekday" id="weekdayBig">—</div>
+    <div class="dates"><span id="he-date">—</span><span class="dot">•</span><span id="gr-date">—</span></div>
   </div>
+
+  <!-- זמני היום (שתי עמודות) -->
+<!-- === פריסת זמני היום בשתי עמודות === -->
+<table style="width:100%;border-collapse:collapse">
+  <tr>
+    <td style="width:50%;vertical-align:top;padding:4px">
+      <div class="card"><div class="time" id="alot">—</div><div class="label">עלות השחר</div></div>
+    </td>
+    <td style="width:50%;vertical-align:top;padding:4px">
+      <div class="card"><div class="time" id="misheyakir">—</div><div class="label">משיכיר (טלית/תפילין)</div></div>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:4px">
+      <div class="card"><div class="time" id="sunrise">—</div><div class="label">נץ החמה (זריחה)</div></div>
+    </td>
+    <td style="padding:4px">
+      <div class="card"><div class="time" id="chatzot">—</div><div class="label">חצות היום</div></div>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:4px">
+      <div class="card"><div class="time" id="mincha-gdola">—</div><div class="label">מנחה גדולה</div></div>
+    </td>
+    <td style="padding:4px">
+      <div class="card"><div class="time" id="sunset">—</div><div class="label">שקיעה</div></div>
+    </td>
+  </tr>
+  <tr>
+    <td style="padding:4px">
+      <div class="card"><div class="time" id="tzeit85">—</div><div class="label">צאת הכוכבים (8.5°)</div></div>
+    </td>
+    <td style="padding:4px">
+      <!-- משאיר תא ריק לשיוויון גובה -->
+      <div class="card" style="visibility:hidden"><div class="time">—</div><div class="label"> </div></div>
+    </td>
+  </tr>
+</table>
 
   <!-- שבת הקרובה -->
-  <div class="section-title">שבת הקרובה</div>
-  <div class="wrap" aria-label="shabbat">
-    <div class="card" style="width:98%">
-      <div class="time" id="parsha" style="font-size:20px">—</div>
-      <div class="label">פרשת השבוע</div>
-    </div>
-    <div class="card"><div class="time" id="candles">—</div><div class="label">הדלקת נרות</div></div>
-    <div class="card"><div class="time" id="havdalah">—</div><div class="label">צאת שבת</div></div>
-  </div>
-
+<!-- === פריסת זמני שבת בשתי עמודות === -->
+<table style="width:100%;border-collapse:collapse;margin-top:6px">
+  <tr>
+    <td colspan="2" style="text-align:center;padding:4px">
+      <div class="card" style="width:96%">
+        <div class="time" id="parsha" style="font-size:20px">—</div>
+        <div class="label">פרשת השבוע</div>
+      </div>
+    </td>
+  </tr>
+  <tr>
+    <td style="width:50%;vertical-align:top;padding:4px">
+      <div class="card">
+        <div class="time" id="candles">—</div>
+        <div class="label">הדלקת נרות</div>
+      </div>
+    </td>
+    <td style="width:50%;vertical-align:top;padding:4px">
+      <div class="card">
+        <div class="time" id="havdalah">—</div>
+        <div class="label">צאת שבת</div>
+      </div>
+    </td>
+  </tr>
+</table>
   <p class="muted">פתח־תקווה • Asia/Jerusalem • רענון אוטומטי</p>
   <div class="err" id="err"></div>
 
@@ -64,7 +109,7 @@
   /* עזרי טקסט/זמן */
   function setText(id,txt){var el=document.getElementById(id); if(el) el.textContent=txt;}
   function isoHM(s){return (s&&s.length>=16)? s.substr(11,5) : '—';}
-  function yyyymmdd(d){var y=d.getFullYear(),m=('0'+(d.getMonth()+1)).slice(-2),da=('0'+d.getDate()).slice(-2);return y+'-'+m+'-'+da;}
+  function ymdParts(ds){return {y:+ds.substr(0,4),m:+ds.substr(5,2),d:+ds.substr(8,2)};}
 
   /* יום בשבוע (Zeller) ותאריך לועזי בעברית בלי Intl */
   function dow(y,m,d){if(m<3){m+=12;y-=1;}var K=y%100,J=Math.floor(y/100);
@@ -78,7 +123,7 @@
     x.onreadystatechange=function(){if(x.readyState===4){cb(x.status>=200&&x.status<300,x.responseText);}};
     x.send();}catch(e){cb(false,null);}}
 
-  /* זמני היום מ-Hebcal (כולל tzeit85deg) + תאריך עברי */
+  /* זמני היום מ-Hebcal (כולל tzeit85deg + מנחה גדולה) + תאריך עברי */
   function loadZmanim(){
     var url='https://www.hebcal.com/zmanim?cfg=json'
             +'&latitude='+encodeURIComponent(PT_LAT)
@@ -95,12 +140,21 @@
       setText('chatzot',    isoHM(t.chatzot));
       setText('sunset',     isoHM(t.sunset));
       setText('tzeit85',    isoHM(t.tzeit85deg));
+
+      /* מנחה גדולה: אם API מחזיר — נשתמש; אחרת נחשב ≈ 30 דק' אחרי חצות */
+      var mg = t.minchaGedola ? isoHM(t.minchaGedola) : (function(){
+        if(!t.chatzot) return '—';
+        var dt=new Date(t.chatzot); if(isNaN(+dt)) return '—';
+        return isoHM(new Date(dt.getTime()+30*60000).toISOString());
+      })();
+      setText('mincha-gdola', mg);
+
       setText('err','');
 
       if(ds){
-        var y=+ds.substr(0,4), m=+ds.substr(5,2), d=+ds.substr(8,2);
-        setText('weekday', DOW_HE[dow(y,m,d)]);
-        setText('gr-date', fmtGregHeb(y,m,d));
+        var P=ymdParts(ds);
+        setText('weekdayBig', DOW_HE[dow(P.y,P.m,P.d)]);
+        setText('gr-date', fmtGregHeb(P.y,P.m,P.d));
         // עברי דרך converter; אם אחרי שקיעה -> gs=on
         var afterSunset=false; try{ afterSunset = Date.now() >= new Date(t.sunset).getTime(); }catch(e){}
         var url2='https://www.hebcal.com/converter?cfg=json'
@@ -148,15 +202,15 @@
     });
   }
 
-  /* הפעלה ורענון */
+  /* רענון */
   loadZmanim();
   loadShabbat();
 
   var lastKick=Date.now();
   setInterval(function(){
-    // אם תרצה פעם בשעה: שנה ל-3600000 למטה, ושמור את הבדיקה סביב 3500000
+    // שנה ל-3600000 לרענון פעם בשעה
     if(Date.now()-lastKick>110000){ lastKick=Date.now(); loadZmanim(); loadShabbat(); }
-  },120000); // כרגע כל 2 דקות. שנה ל-3600000 לשעה.
+  },120000);
 </script>
 </body>
 </html>
