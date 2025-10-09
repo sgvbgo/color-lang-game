@@ -38,110 +38,88 @@
   <div class="err" id="err"></div>
 
 <script>
-  // ---- Config: Petah Tikva ----
-  var PT_LAT = 32.0871, PT_LON = 34.8875, TZID = 'Asia/Jerusalem';
+  // ---- מיקום: פתח־תקווה ----
+  var PT_LAT=32.0871, PT_LON=34.8875, TZID='Asia/Jerusalem';
 
-  // ---- Helpers ----
-  function yyyymmdd(d){
-    var y=d.getFullYear(), m=('0'+(d.getMonth()+1)).slice(-2), da=('0'+d.getDate()).slice(-2);
-    return y+'-'+m+'-'+da;
-  }
-  function isoToHM(s){ return (s && s.length>=16) ? s.substr(11,5) : '—'; }
-
+  // ---- עזרי טקסט ----
   function setText(id, txt){ var el=document.getElementById(id); if(el) el.textContent=txt; }
 
-  // Gregorian + weekday (Hebrew locale if available)
-  function renderBasicDates(){
-    var now=new Date();
-    var greg = now.toLocaleDateString ? now.toLocaleDateString('he-IL',{weekday:'long',year:'numeric',month:'long',day:'numeric'}) : now.toDateString();
-    // Split weekday from greg for compact display
-    var weekday = greg.split(',')[0] || '';
-    var gregShort = greg.replace(/^יום\s+[א-ת]+,\s*/,'');
-    setText('weekday','היום: '+weekday);
-    setText('gr-date', gregShort);
+  // יום בשבוע (גרגוריאני) לפי נוסחת Zeller (ללא Intl)
+  function dow(y,m,d){
+    if(m<3){ m+=12; y-=1; }
+    var K=y%100, J=Math.floor(y/100);
+    var h=(d+Math.floor((13*(m+1))/5)+K+Math.floor(K/4)+Math.floor(J/4)+5*J)%7; // 0=Sat
+    return (h+6)%7; // 0=Sun .. 6=Sat
   }
+  var DOW_HE=['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','יום שבת'];
+  var MON_HE=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  function fmtGregHeb(y,m,d){ return d+' ב'+MON_HE[m-1]+' '+y; }
 
-  // Hebrew date: try Intl hebrew calendar; fallback to Hebcal converter
-  function renderHebrewDateFallback(){
-    var now=new Date();
-    try{
-      // Some very old Kindles may lack this — wrapped in try
-      var he = now.toLocaleDateString('he-u-ca-hebrew',{dateStyle:'full'});
-      he = he.replace(/^יום\s+[א-ת]+,\s*/,'');
-      if (he && he !== 'Invalid Date'){
-        setText('he-date', he);
-        return;
-      }
-    }catch(e){}
-    // Fallback: Hebcal converter
-    var d = yyyymmdd(new Date());
-    var gy = d.substr(0,4), gm = d.substr(5,2), gd = d.substr(8,2);
-    var url = 'https://www.hebcal.com/converter?cfg=json&gy='+gy+'&gm='+gm+'&gd='+gd+'&g2h=1&strict=1&lang=he';
-    xhr(url, function(ok, data){
-      if(ok){
-        var obj = {};
-        try{ obj = JSON.parse(data); }catch(e){}
-        if(obj && obj.hebrew){ setText('he-date', obj.hebrew); }
-        else { setText('he-date','—'); }
-      }else{
-        setText('he-date','—');
-      }
-    });
-  }
-
-  // Minimal XHR helper (old-browser-safe)
+  // ---- XHR פשוט (עובד בדפדפני קינדל ישנים) ----
   function xhr(url, cb){
     try{
       var x=new XMLHttpRequest();
       x.open('GET', url, true);
       x.onreadystatechange=function(){
-        if(x.readyState===4){
-          if(x.status>=200 && x.status<300){ cb(true, x.responseText); }
-          else { cb(false, null); }
-        }
+        if(x.readyState===4){ cb(x.status>=200&&x.status<300, x.responseText); }
       };
       x.send();
     }catch(e){ cb(false,null); }
   }
 
-  // Zmanim from Hebcal (using latitude/longitude)
+  // ---- טוען זמני היום מ-Hebcal ----
   function loadZmanim(){
-    var dateStr = yyyymmdd(new Date());
-    var url = 'https://www.hebcal.com/zmanim?cfg=json'
-            + '&latitude=' + encodeURIComponent(PT_LAT)
-            + '&longitude=' + encodeURIComponent(PT_LON)
-            + '&tzid=' + encodeURIComponent(TZID)
-            + '&date=' + encodeURIComponent(dateStr)
-            + '&sec=0';
-    xhr(url, function(ok, data){
-      if(!ok){ setText('err','שגיאה בשליפת זמני היום (רשת/חסימה).'); return; }
-      var obj={};
-      try{ obj=JSON.parse(data); }catch(e){ setText('err','שגיאה בעיבוד תגובה.'); return; }
-      var t=obj.times||{};
-      setText('alot',       isoToHM(t.alotHaShachar));
-      setText('misheyakir', isoToHM(t.misheyakir));
-      setText('sunrise',    isoToHM(t.sunrise));
-      setText('chatzot',    isoToHM(t.chatzot));
-      setText('sunset',     isoToHM(t.sunset));
+    var url='https://www.hebcal.com/zmanim?cfg=json'
+           +'&latitude='+encodeURIComponent(PT_LAT)
+           +'&longitude='+encodeURIComponent(PT_LON)
+           +'&tzid='+encodeURIComponent(TZID)
+           +'&sec=0'; // בלי date: השרת יחזיר את "היום" עבור ה-tzid
+    xhr(url,function(ok,data){
+      if(!ok){ setText('err','שגיאה בשליפת זמני היום.'); return; }
+      var obj={}; try{ obj=JSON.parse(data); }catch(e){ setText('err','שגיאה בעיבוד תגובה.'); return; }
+
+      var t=obj.times||{}, dateStr=obj.date||'';
+      function isoHM(s){ return (s&&s.length>=16)? s.substr(11,5) : '—'; }
+      setText('alot',       isoHM(t.alotHaShachar));
+      setText('misheyakir', isoHM(t.misheyakir));
+      setText('sunrise',    isoHM(t.sunrise));
+      setText('chatzot',    isoHM(t.chatzot));
+      setText('sunset',     isoHM(t.sunset));
       setText('err','');
+
+      // גרגוריאני בעברית מתוך YYYY-MM-DD של המחשב/שרת
+      if(dateStr){
+        var y=+dateStr.substr(0,4), m=+dateStr.substr(5,2), d=+dateStr.substr(8,2);
+        setText('weekday', DOW_HE[dow(y,m,d)]);
+        setText('gr-date', fmtGregHeb(y,m,d));
+      }
+
+      // אחרי שקיעה? נשען על הזמן שמחזיר Hebcal כדי לקבוע gs=on
+      var afterSunset=false;
+      try{ afterSunset = Date.now() >= new Date(t.sunset).getTime(); }catch(e){ afterSunset=false; }
+
+      // תאריך עברי דרך converter (עם gs=on אחרי שקיעה)
+      if(dateStr){
+        var url2='https://www.hebcal.com/converter?cfg=json'
+                +'&date='+encodeURIComponent(dateStr)
+                +'&g2h=1&strict=1'
+                +(afterSunset?'&gs=on':'');
+        xhr(url2,function(ok2,data2){
+          if(ok2){
+            var c={}; try{ c=JSON.parse(data2); }catch(e){}
+            if(c && c.hebrew){ setText('he-date', c.hebrew); return; }
+          }
+          setText('he-date','—');
+        });
+      }
     });
   }
 
-  // Init (keep everything tiny & synchronous-looking)
-  renderBasicDates();
-  renderHebrewDateFallback();
+  // init + רענון אחרי חצות (קליל)
   loadZmanim();
-
-  // Refresh after midnight (checks every 2 min, very light)
-  var lastDay = yyyymmdd(new Date());
-  setInterval(function(){
-    var d = yyyymmdd(new Date());
-    if(d !== lastDay){
-      lastDay = d;
-      renderBasicDates();
-      renderHebrewDateFallback();
-      loadZmanim();
-    }
+  var lastKick=Date.now();
+  setInterval(function(){ // 2 דק'
+    if(Date.now()-lastKick>110000){ lastKick=Date.now(); loadZmanim(); }
   }, 120000);
 </script>
 </body>
