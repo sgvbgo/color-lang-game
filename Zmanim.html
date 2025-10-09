@@ -12,19 +12,18 @@
   .hdr .dates{font-size:13px;color:#000;line-height:1.3;margin:2px 0 6px 0}
   .dot{padding:0 6px}
 
-  .wrap{font-size:0} /* לבטל רווחי inline-block */
   .card{
     display:inline-block;vertical-align:top;
-    width:49%;margin:0.5%;padding:6px;
-    border:1px solid #000;border-radius:6px;
+    width:94%;padding:6px;
+    border:1px solid #000;border-radius:6px;text-align:center
   }
   .time{font-size:26px;font-weight:bold;line-height:1;margin:0 0 2px 0}
   .label{font-size:11px;color:#333;line-height:1.2}
-
   .section-title{font-size:13px;font-weight:bold;margin:8px 2px 4px;text-align:center;border-bottom:1px solid #000;padding-bottom:2px}
-
-  .err{color:#a00;font-size:12px;margin-top:6px}
+  .err{color:#a00;font-size:12px;margin-top:6px;text-align:center}
   .muted{font-size:11px;color:#333;text-align:center}
+  table{width:100%;border-collapse:collapse}
+  td{vertical-align:top;padding:4px;text-align:center}
 </style>
 </head>
 <body>
@@ -35,71 +34,62 @@
     <div class="dates"><span id="he-date">—</span><span class="dot">•</span><span id="gr-date">—</span></div>
   </div>
 
-  <!-- זמני היום (שתי עמודות) -->
-<!-- === פריסת זמני היום בשתי עמודות === -->
-<table style="width:100%;border-collapse:collapse">
-  <tr>
-    <td style="width:50%;vertical-align:top;padding:4px">
-      <div class="card"><div class="time" id="alot">—</div><div class="label">עלות השחר</div></div>
-    </td>
-    <td style="width:50%;vertical-align:top;padding:4px">
-      <div class="card"><div class="time" id="misheyakir">—</div><div class="label">משיכיר (טלית/תפילין)</div></div>
-    </td>
-  </tr>
-  <tr>
-    <td style="padding:4px">
-      <div class="card"><div class="time" id="sunrise">—</div><div class="label">נץ החמה (זריחה)</div></div>
-    </td>
-    <td style="padding:4px">
-      <div class="card"><div class="time" id="chatzot">—</div><div class="label">חצות היום</div></div>
-    </td>
-  </tr>
-  <tr>
-    <td style="padding:4px">
-      <div class="card"><div class="time" id="mincha-gdola">—</div><div class="label">מנחה גדולה</div></div>
-    </td>
-    <td style="padding:4px">
-      <div class="card"><div class="time" id="sunset">—</div><div class="label">שקיעה</div></div>
-    </td>
-  </tr>
-  <tr>
-    <td style="padding:4px">
-      <div class="card"><div class="time" id="tzeit85">—</div><div class="label">צאת הכוכבים (8.5°)</div></div>
-    </td>
-    <td style="padding:4px">
-      <!-- משאיר תא ריק לשיוויון גובה -->
-      <div class="card" style="visibility:hidden"><div class="time">—</div><div class="label"> </div></div>
-    </td>
-  </tr>
-</table>
+  <!-- === מזג האוויר (למעלה, רוחב מלא) === -->
+  <table style="margin-bottom:6px">
+    <tr>
+      <td colspan="2">
+        <div class="card" style="width:96%">
+          <div class="time" id="wx-now">—</div>
+          <div class="label">
+            <span id="wx-icon" aria-hidden="true">—</span>
+            <span id="wx-summary">—</span>
+            <span class="dot">•</span>
+            מינ/מקס להמשך היום:
+            <span id="wx-min">—</span> / <span id="wx-max">—</span>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </table>
 
-  <!-- שבת הקרובה -->
-<!-- === פריסת זמני שבת בשתי עמודות === -->
-<table style="width:100%;border-collapse:collapse;margin-top:6px">
-  <tr>
-    <td colspan="2" style="text-align:center;padding:4px">
-      <div class="card" style="width:96%">
-        <div class="time" id="parsha" style="font-size:20px">—</div>
-        <div class="label">פרשת השבוע</div>
-      </div>
-    </td>
-  </tr>
-  <tr>
-    <td style="width:50%;vertical-align:top;padding:4px">
-      <div class="card">
-        <div class="time" id="candles">—</div>
-        <div class="label">הדלקת נרות</div>
-      </div>
-    </td>
-    <td style="width:50%;vertical-align:top;padding:4px">
-      <div class="card">
-        <div class="time" id="havdalah">—</div>
-        <div class="label">צאת שבת</div>
-      </div>
-    </td>
-  </tr>
-</table>
-  <p class="muted">פתח־תקווה • Asia/Jerusalem • רענון אוטומטי</p>
+  <!-- === זמני היום: שתי עמודות === -->
+  <table aria-label="zmanim">
+    <tr>
+      <td><div class="card"><div class="time" id="alot">—</div><div class="label">עלות השחר</div></div></td>
+      <td><div class="card"><div class="time" id="misheyakir">—</div><div class="label">משיכיר (טלית/תפילין)</div></div></td>
+    </tr>
+    <tr>
+      <td><div class="card"><div class="time" id="sunrise">—</div><div class="label">נץ החמה (זריחה)</div></div></td>
+      <td><div class="card"><div class="time" id="chatzot">—</div><div class="label">חצות היום</div></div></td>
+    </tr>
+    <tr>
+      <td><div class="card"><div class="time" id="mincha-gdola">—</div><div class="label">מנחה גדולה</div></div></td>
+      <td><div class="card"><div class="time" id="sunset">—</div><div class="label">שקיעה</div></div></td>
+    </tr>
+    <tr>
+      <td><div class="card"><div class="time" id="tzeit85">—</div><div class="label">צאת הכוכבים (8.5°)</div></div></td>
+      <td><div class="card" style="visibility:hidden"><div class="time">—</div><div class="label"> </div></div></td>
+    </tr>
+  </table>
+
+  <!-- === שבת הקרובה === -->
+  <div class="section-title">שבת הקרובה</div>
+  <table aria-label="shabbat">
+    <tr>
+      <td colspan="2">
+        <div class="card" style="width:96%">
+          <div class="time" id="parsha" style="font-size:20px">—</div>
+          <div class="label">פרשת השבוע</div>
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td><div class="card"><div class="time" id="candles">—</div><div class="label">הדלקת נרות</div></div></td>
+      <td><div class="card"><div class="time" id="havdalah">—</div><div class="label">צאת שבת</div></div></td>
+    </tr>
+  </table>
+
+  <p class="muted">פתח־תקווה • Asia/Jerusalem • רענון אוטומטי פעם בשעה</p>
   <div class="err" id="err"></div>
 
 <script>
@@ -123,6 +113,71 @@
     x.onreadystatechange=function(){if(x.readyState===4){cb(x.status>=200&&x.status<300,x.responseText);}};
     x.send();}catch(e){cb(false,null);}}
 
+  /* מזג אוויר: Open-Meteo (ללא API key) */
+  function loadWeather(){
+    var url='https://api.open-meteo.com/v1/forecast'
+      +'?latitude='+encodeURIComponent(PT_LAT)
+      +'&longitude='+encodeURIComponent(PT_LON)
+      +'&timezone='+encodeURIComponent(TZID)
+      +'&current_weather=true'
+      +'&hourly=temperature_2m,weathercode'
+      +'&forecast_days=1';
+    xhr(url, function(ok, data){
+      if(!ok){ setWx('—','—','—','—','—'); return; }
+      var o={}; try{ o=JSON.parse(data); } catch(e){ setWx('—','—','—','—','—'); return; }
+
+      var cur = (o.current_weather||{}),
+          nowTemp = (cur.temperature!=null) ? Math.round(cur.temperature)+'°' : '—',
+          nowCode = cur.weathercode;
+
+      var H = (o.hourly||{}), times = H.time||[], temps = H.temperature_2m||[];
+      if(!times.length || !temps.length){ setWx(nowTemp,'—','—',code2he(nowCode),code2icon(nowCode)); return; }
+
+      var idx = -1;
+      if(cur.time){ for(var i=0;i<times.length;i++){ if(times[i]===cur.time){ idx=i; break; } } }
+      if(idx<0) idx=0;
+
+      var slice = temps.slice(idx);
+      var tMin='—', tMax='—';
+      if(slice.length){
+        var mn=+slice[0], mx=+slice[0];
+        for(var j=1;j<slice.length;j++){ var v=+slice[j]; if(v<mn) mn=v; if(v>mx) mx=v; }
+        tMin = Math.round(mn)+'°';
+        tMax = Math.round(mx)+'°';
+      }
+
+      setWx(nowTemp, tMin, tMax, code2he(nowCode), code2icon(nowCode));
+    });
+  }
+  function setWx(now,min,max,summary,icon){
+    setText('wx-now', now);
+    setText('wx-min', min);
+    setText('wx-max', max);
+    setText('wx-summary', summary||'—');
+    setText('wx-icon', icon||'—');
+  }
+  function code2he(code){
+    var m={0:'בהיר',1:'מעונן קל',2:'מעונן חלקית',3:'מעונן',
+      45:'ערפל',48:'ערפל קפוא',51:'טפטוף קל',53:'טפטוף',55:'טפטוף כבד',
+      56:'טפטוף קפוא קל',57:'טפטוף קפוא כבד',61:'גשם קל',63:'גשם',65:'גשם חזק',
+      66:'גשם קפוא קל',67:'גשם קפוא כבד',71:'שלג קל',73:'שלג',75:'שלג כבד',
+      77:'פתיתי שלג',80:'ממטרים קלים',81:'ממטרים',82:'ממטרים חזקים',
+      85:'ממטרי שלג קלים',86:'ממטרי שלג חזקים',95:'סופות רעמים',
+      96:'ס״ר עם ברד קל',97:'ס״ר עם ברד כבד'};
+    return (code!=null && m[code]!=null)? m[code] : '—';
+  }
+  function code2icon(code){
+    if(code==null) return '—';
+    if(code===0) return '☀️';
+    if(code===1||code===2) return '⛅';
+    if(code===3) return '☁️';
+    if(code===45||code===48) return '🌫️';
+    if((code>=51&&code<=67)||(code>=80&&code<=82)) return '🌧️';
+    if(code>=71&&code<=77 || code===85 || code===86) return '❄️';
+    if(code>=95) return '⛈️';
+    return '☁️';
+  }
+
   /* זמני היום מ-Hebcal (כולל tzeit85deg + מנחה גדולה) + תאריך עברי */
   function loadZmanim(){
     var url='https://www.hebcal.com/zmanim?cfg=json'
@@ -141,21 +196,18 @@
       setText('sunset',     isoHM(t.sunset));
       setText('tzeit85',    isoHM(t.tzeit85deg));
 
-      /* מנחה גדולה: אם API מחזיר — נשתמש; אחרת נחשב ≈ 30 דק' אחרי חצות */
       var mg = t.minchaGedola ? isoHM(t.minchaGedola) : (function(){
         if(!t.chatzot) return '—';
         var dt=new Date(t.chatzot); if(isNaN(+dt)) return '—';
         return isoHM(new Date(dt.getTime()+30*60000).toISOString());
       })();
       setText('mincha-gdola', mg);
-
       setText('err','');
 
       if(ds){
         var P=ymdParts(ds);
         setText('weekdayBig', DOW_HE[dow(P.y,P.m,P.d)]);
         setText('gr-date', fmtGregHeb(P.y,P.m,P.d));
-        // עברי דרך converter; אם אחרי שקיעה -> gs=on
         var afterSunset=false; try{ afterSunset = Date.now() >= new Date(t.sunset).getTime(); }catch(e){}
         var url2='https://www.hebcal.com/converter?cfg=json'
                 +'&date='+encodeURIComponent(ds)
@@ -202,15 +254,14 @@
     });
   }
 
-  /* רענון */
-  loadZmanim();
-  loadShabbat();
+  /* הפעלה ורענון פעם בשעה */
+  function initAll(){ loadWeather(); loadZmanim(); loadShabbat(); }
+  initAll();
 
   var lastKick=Date.now();
   setInterval(function(){
-    // שנה ל-3600000 לרענון פעם בשעה
-    if(Date.now()-lastKick>110000){ lastKick=Date.now(); loadZmanim(); loadShabbat(); }
-  },3600000);
+    if(Date.now()-lastKick>3500000){ lastKick=Date.now(); initAll(); }
+  },3600000); // פעם בשעה
 </script>
 </body>
 </html>
