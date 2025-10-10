@@ -12,18 +12,34 @@
   .hdr .dates{font-size:13px;color:#000;line-height:1.3;margin:2px 0 6px 0}
   .dot{padding:0 6px}
 
+  table{width:100%;border-collapse:collapse}
+  td{vertical-align:top;padding:4px;text-align:center}
+
   .card{
     display:inline-block;vertical-align:top;
     width:94%;padding:6px;
     border:1px solid #000;border-radius:6px;text-align:center
   }
-  .time{font-size:26px;font-weight:bold;line-height:1;margin:0 0 2px 0}
+  /* גודל ברירת מחדל לשעות (זמני היום – מוקטן) */
+  .time{font-size:22px;font-weight:bold;line-height:1;margin:0 0 2px 0}
   .label{font-size:11px;color:#333;line-height:1.2}
+
+  /* מזג אוויר – מוגדל */
+  .wx-card .time{font-size:36px}
+  #wx-icon{font-size:26px;margin:0 4px 0 0}
+
+  /* כותרת בלוק שבת */
   .section-title{font-size:13px;font-weight:bold;margin:8px 2px 4px;text-align:center;border-bottom:1px solid #000;padding-bottom:2px}
+
+  /* פרשת השבוע – בלי מסגרת, טקסט גדול */
+  .parsha-card{border:none}
+  .parsha-card .time{font-size:22px}
+
+  /* זמני שבת – מוגדלים */
+  .shabbat-big .time{font-size:30px}
+
   .err{color:#a00;font-size:12px;margin-top:6px;text-align:center}
   .muted{font-size:11px;color:#333;text-align:center}
-  table{width:100%;border-collapse:collapse}
-  td{vertical-align:top;padding:4px;text-align:center}
 </style>
 </head>
 <body>
@@ -34,11 +50,11 @@
     <div class="dates"><span id="he-date">—</span><span class="dot">•</span><span id="gr-date">—</span></div>
   </div>
 
-  <!-- === מזג האוויר (למעלה, רוחב מלא) === -->
+  <!-- === מזג האוויר (למעלה, רוחב מלא, גדול) === -->
   <table style="margin-bottom:6px">
     <tr>
       <td colspan="2">
-        <div class="card" style="width:96%">
+        <div class="card wx-card" style="width:96%">
           <div class="time" id="wx-now">—</div>
           <div class="label">
             <span id="wx-icon" aria-hidden="true">—</span>
@@ -52,7 +68,7 @@
     </tr>
   </table>
 
-  <!-- === זמני היום: שתי עמודות === -->
+  <!-- === זמני היום: שתי עמודות (מוקטן) === -->
   <table aria-label="zmanim">
     <tr>
       <td><div class="card"><div class="time" id="alot">—</div><div class="label">עלות השחר</div></div></td>
@@ -77,13 +93,13 @@
   <table aria-label="shabbat">
     <tr>
       <td colspan="2">
-        <div class="card" style="width:96%">
-          <div class="time" id="parsha" style="font-size:20px">—</div>
+        <div class="card parsha-card" style="width:96%">
+          <div class="time" id="parsha">—</div>
           <div class="label">פרשת השבוע</div>
         </div>
       </td>
     </tr>
-    <tr>
+    <tr class="shabbat-big">
       <td><div class="card"><div class="time" id="candles">—</div><div class="label">הדלקת נרות</div></div></td>
       <td><div class="card"><div class="time" id="havdalah">—</div><div class="label">צאת שבת</div></div></td>
     </tr>
@@ -100,6 +116,8 @@
   function setText(id,txt){var el=document.getElementById(id); if(el) el.textContent=txt;}
   function isoHM(s){return (s&&s.length>=16)? s.substr(11,5) : '—';}
   function ymdParts(ds){return {y:+ds.substr(0,4),m:+ds.substr(5,2),d:+ds.substr(8,2)};}
+  /* הסרת ניקוד/טעמים מהעברית */
+  function stripNiqqud(s){ return s ? s.replace(/[\u0591-\u05C7]/g,'') : s; }
 
   /* יום בשבוע (Zeller) ותאריך לועזי בעברית בלי Intl */
   function dow(y,m,d){if(m<3){m+=12;y-=1;}var K=y%100,J=Math.floor(y/100);
@@ -178,7 +196,7 @@
     return '☁️';
   }
 
-  /* זמני היום מ-Hebcal (כולל tzeit85deg + מנחה גדולה) + תאריך עברי */
+  /* זמני היום מ-Hebcal (כולל tzeit85deg + מנחה גדולה) + תאריך עברי (ללא ניקוד) */
   function loadZmanim(){
     var url='https://www.hebcal.com/zmanim?cfg=json'
             +'&latitude='+encodeURIComponent(PT_LAT)
@@ -213,7 +231,12 @@
                 +'&date='+encodeURIComponent(ds)
                 +'&g2h=1&strict=1'+(afterSunset?'&gs=on':'')+'&lang=he';
         xhr(url2,function(ok2,d2){
-          if(ok2){try{var c=JSON.parse(d2); if(c&&c.hebrew){setText('he-date',c.hebrew);return;}}catch(e){}}
+          if(ok2){
+            try{
+              var c=JSON.parse(d2);
+              if(c&&c.hebrew){ setText('he-date', stripNiqqud(c.hebrew)); return; }
+            }catch(e){}
+          }
           setText('he-date','—');
         });
       }
@@ -248,7 +271,7 @@
       var candles= nextByCat('candles');
       var hav    = nextByCat('havdalah');
 
-      if(parsha){ setText('parsha', parsha.hebrew || parsha.title || '—'); }
+      if(parsha){ setText('parsha', stripNiqqud(parsha.hebrew || parsha.title || '—')); }
       if(candles){ setText('candles', isoHM(candles.date)); }
       if(hav){     setText('havdalah', isoHM(hav.date)); }
     });
